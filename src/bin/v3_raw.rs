@@ -25,9 +25,9 @@ fn helper_leds_manager(lit_count: u8) { // Принимает число све�
     unsafe {
         let mut odr_a = core::ptr::read_volatile(GPIOA_ODR); // Читаем текущее состояние регистра и сохраняем в ord_a
         if lit_count >= 1 {
-            odr_a |= 1 << 6; // Включить PA6 (красный)
+            odr_a |= 1 << 5; // Включить PA5 (красный)
         } else {
-            odr_a &= !(1 << 6); // Выключить PA6 (красный)
+            odr_a &= !(1 << 5); // Выключить PA5 (красный)
         }
         if lit_count >= 3 {
             odr_a |= 1 << 9; // Включить PA9 (зелёный)
@@ -52,7 +52,7 @@ fn helper_leds_manager(lit_count: u8) { // Принимает число све�
 const RCC_AHB1ENR: *mut u32 = 0x4002_3830 as *mut u32; // Запоминаем адрес регистра, отвечющего за тактирование периферии
 
 // Берём адреса А, В, С групп пинов МК, ориентируясь на наши пины поключения и запо
-const GPIOA_BASE: u32 = 0x4002_0000; // Для PA6, PA9 запоминаем базовый адрес
+const GPIOA_BASE: u32 = 0x4002_0000; // Для PA5, PA9 запоминаем базовый адрес
 const GPIOB_BASE: u32 = 0x4002_0400; // Для PB6, PB3 запоминаем базовый адрес
 const GPIOC_BASE: u32 = 0x4002_0800; // Для PC13 запоминаем базовый адрес
 
@@ -70,7 +70,7 @@ const GPIOB_IDR: *mut u32 = (GPIOB_BASE + 0x10) as *mut u32; // Чтение с�
 const GPIOC_IDR: *mut u32 = (GPIOC_BASE + 0x10) as *mut u32; // Чтение состояния PC13 (кнопка 2)
 
 // Вычмсляем (по RM0383) реальный адрес регистов для записи стояния пинов. Смешение (0x14)
-const GPIOA_ODR: *mut u32 = (GPIOA_BASE + 0x14) as *mut u32; // Управление PA6 и PA9
+const GPIOA_ODR: *mut u32 = (GPIOA_BASE + 0x14) as *mut u32; // Управление PA5 и PA9
 const GPIOB_ODR: *mut u32 = (GPIOB_BASE + 0x14) as *mut u32; // Управление PB6
 
 
@@ -89,7 +89,7 @@ fn main() -> ! { // -> ! означает, что программа работ�
     // Настраиваем режим пинов светодиодов
     unsafe {
         let moder_a = core::ptr::read_volatile(GPIOA_MODER);
-        core::ptr::write_volatile(GPIOA_MODER, moder_a | (1 << 12) | (1 << 18)); // Выход для PA6 и PA9
+        core::ptr::write_volatile(GPIOA_MODER, moder_a | (1 << 10) | (1 << 18)); // Выход для PA5 и PA9
 
         let moder_b = core::ptr::read_volatile(GPIOB_MODER);
         core::ptr::write_volatile(GPIOB_MODER, moder_b | (1 << 12)); // Выход для PB6
